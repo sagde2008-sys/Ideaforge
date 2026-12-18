@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CampusBite — Sign In</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .allergen-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .allergen-grid label { display: flex; align-items: center; gap: 8px; font-size: 14px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; cursor: pointer; }
+    .err { color: var(--danger-text); font-size: 14px; }
+    .avoid-list { display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow: auto; }
+    .avoid-item { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+<header class="auth-top">
+  <div class="container">
+    <a href="index.html" class="brand">
+      <span class="brand-mark"><span class="material-symbols-outlined">restaurant</span></span>
+      <span class="brand-name">CampusBite</span>
+    </a>
+    <a href="index.html" class="link-muted" style="display:inline-flex;gap:6px;align-items:center;color:var(--muted);">
+      <span class="material-symbols-outlined" style="font-size:16px;">arrow_back</span>Back to Home
+    </a>
+  </div>
+</header>
+
+<main class="auth-main">
+  <div class="auth-card">
+
+    <div class="role-tabs" role="tablist">
+      <button type="button" class="role-tab" data-role="student"><span class="material-symbols-outlined">school</span><span>Student</span></button>
+      <button type="button" class="role-tab" data-role="staff"><span class="material-symbols-outlined">store</span><span>Staff</span></button>
+    </div>
+
+    <!-- STUDENT -->
+    <div id="panel-student" style="display:flex;flex-direction:column;gap:24px;">
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab" data-tab="signin">Sign In</button>
+        <button type="button" class="sub-tab" data-tab="signup">Create Account</button>
+      </div>
+
+      <form id="form-signin" class="form" style="display:flex;flex-direction:column;gap:18px;">
+        <div class="form-head">
+          <h1 class="h-page">Welcome Back, Student!</h1>
+          <p class="small" style="font-size:14px;line-height:22px;">Sign in with your registration number.</p>
+        </div>
+        <div class="field">
+          <label class="label" for="si-reg">Registration number</label>
+          <input id="si-reg" class="input" type="text" placeholder="e.g. CB2026-0412" required />
+        </div>
+        <div class="field">
+          <label class="label" for="si-pass">Password</label>
+          <input id="si-pass" class="input" type="password" placeholder="Enter your password" required />
+        </div>
+        <p class="err" id="si-error" hidden></p>
+        <button type="submit" class="btn btn-primary btn-block" style="padding:12px 20px;">Sign In</button>
+        <p class="center-note">Don't have an account? <a href="#" data-go="signup">Create Account</a></p>
+      </form>
+
+      <form id="form-signup" class="form" style="display:flex;flex-direction:column;gap:18px;" hidden>
+        <div class="form-head">
+          <h1 class="h-page">Create Your Account</h1>
+          <p class="small" style="font-size:14px;line-height:22px;">Tell us your food allergens so we can show you what you can't eat.</p>
+        </div>
+        <div class="field">
+          <label class="label" for="su-name">Full name</label>
+          <input id="su-name" class="input" type="text" placeholder="e.g. Aarav Sharma" required />
+        </div>
+        <div class="field">
+          <label class="label" for="su-reg">Registration number</label>
+          <input id="su-reg" class="input" type="text" placeholder="e.g. CB2026-0412" required />
+        </div>
+        <div class="field">
+          <label class="label" for="su-pass">Password</label>
+          <input id="su-pass" class="input" type="password" placeholder="At least 6 characters" required />
+        </div>
+        <div class="field">
+          <span class="label">Which of these are you allergic to?</span>
+          <div class="allergen-grid">
+            <label><input type="checkbox" name="allergen" value="Gluten" class="checkbox" /> Gluten (wheat, flour, bread)</label>
+            <label><input type="checkbox" name="allergen" value="Egg" class="checkbox" /> Egg</label>
+            <label><input type="checkbox" name="allergen" value="Milk" class="checkbox" /> Milk &amp; dairy</label>
+            <label><input type="checkbox" name="allergen" value="Nuts" class="checkbox" /> Nuts</label>
+            <label><input type="checkbox" name="allergen" value="Soy" class="checkbox" /> Soy</label>
+            <label><input type="checkbox" name="allergen" value="Legumes" class="checkbox" /> Legumes (gram flour)</label>
+          </div>
+          <label class="form-check" style="margin-top:6px;"><input type="checkbox" id="no-allergy" class="checkbox" /> <span>I have no food allergies</span></label>
+        </div>
+        <p class="err" id="su-error" hidden></p>
+        <button type="submit" class="btn btn-primary btn-block" style="padding:12px 20px;">Create Account</button>
+        <p class="center-note">Already have an account? <a href="#" data-go="signin">Sign In</a></p>
+      </form>
+
+      <div id="signup-result" class="form" style="display:flex;flex-direction:column;gap:16px;" hidden>
+        <div class="form-head">
+          <h1 class="h-page">Account created!</h1>
+          <p class="small" style="font-size:14px;line-height:22px;" id="result-summary"></p>
+        </div>
+        <h2 class="h3" style="font-size:16px;">Foods you can't eat</h2>
+        <div class="avoid-list" id="avoid-result"></div>
+        <button type="button" class="btn btn-primary btn-block" id="continue-btn" style="padding:12px 20px;">Continue to Menu</button>
+      </div>
+    </div>
+
+    <!-- STAFF -->
+    <div id="panel-staff" hidden style="display:flex;flex-direction:column;gap:24px;">
+      <form id="form-staff" class="form" style="display:flex;flex-direction:column;gap:18px;">
+        <div class="form-head">
+          <h1 class="h-page">Staff Sign In</h1>
+          <p class="small" style="font-size:14px;line-height:22px;">Sign in with your staff ID to manage counter orders.</p>
+        </div>
+        <div class="field">
+          <label class="label" for="st-id">Staff ID</label>
+          <input id="st-id" class="input" type="text" placeholder="e.g. STF-104" required />
+        </div>
+        <div class="field">
+          <label class="label" for="st-counter">Your counter</label>
+          <select id="st-counter" class="input" required>
+            <option value="">Choose the counter you are working at</option>
+            <option value="Counter 01">Counter 01 — Veg Snacks</option><option value="Counter 02">Counter 02 — Non-Veg Snacks</option><option value="Counter 03">Counter 03 — Dairy Products</option><option value="Counter 04">Counter 04 — Fresh Juices</option><option value="Counter 05">Counter 05 — Desserts</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="label" for="st-pass">Password</label>
+          <input id="st-pass" class="input" type="password" placeholder="Enter your password" required />
+        </div>
+        <p class="err" id="st-error" hidden></p>
+        <button type="submit" class="btn btn-primary btn-block" style="padding:12px 20px;">Sign In</button>
+      </form>
+    </div>
+
+  </div>
+</main>
+
+<script src="app.js"></script>
+<script>
+  (function () {
+    var params = new URLSearchParams(location.search);
+    var studentPanel = document.getElementById('panel-student');
+    var staffPanel = document.getElementById('panel-staff');
+    var roleTabs = document.querySelectorAll('.role-tab');
+    var subTabs = document.querySelectorAll('.sub-tab');
+    var formSignin = document.getElementById('form-signin');
+    var formSignup = document.getElementById('form-signup');
+    var result = document.getElementById('signup-result');
+    var noAllergy = document.getElementById('no-allergy');
+    var allergyBoxes = document.querySelectorAll('input[name="allergen"]');
+
+    function setRole(role) {
+      roleTabs.forEach(function (b) { b.classList.toggle('active', b.dataset.role === role); });
+      studentPanel.hidden = role !== 'student';
+      staffPanel.hidden = role !== 'staff';
+    }
+
+    function showTab(tab) {
+      subTabs.forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tab); });
+      formSignin.hidden = tab !== 'signin';
+      formSignup.hidden = tab !== 'signup';
+      result.hidden = true;
+    }
+
+    function showError(id, msg) {
+      var el = document.getElementById(id);
+      el.textContent = msg;
+      el.hidden = false;
+    }
+    function clearError(id) { document.getElementById(id).hidden = true; }
+
+    roleTabs.forEach(function (b) { b.addEventListener('click', function () { setRole(b.dataset.role); }); });
+    subTabs.forEach(function (b) { b.addEventListener('click', function () { showTab(b.dataset.tab); }); });
+    document.querySelectorAll('[data-go]').forEach(function (a) {
+      a.addEventListener('click', function (e) { e.preventDefault(); showTab(a.dataset.go); });
+    });
+
+    noAllergy.addEventListener('change', function () {
+      if (noAllergy.checked) allergyBoxes.forEach(function (c) { c.checked = false; });
+    });
+    allergyBoxes.forEach(function (c) {
+      c.addEventListener('change', function () { if (c.checked) noAllergy.checked = false; });
+    });
+
+    // Student sign in
+    formSignin.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      clearError('si-error');
+      try {
+        var d = await CB.api('POST', '/api/auth/login', {
+          reg: document.getElementById('si-reg').value,
+          password: document.getElementById('si-pass').value
+        });
+        CB.saveSession(d.token, Object.assign({ role: 'student' }, d.user));
+        location.href = 'student-dashboard.html';
+      } catch (err) {
+        showError('si-error', err.message);
+      }
+    });
+
+    // Student sign up (asks allergens, then shows what they can't eat)
+    formSignup.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      clearError('su-error');
+      var allergens = [];
+      allergyBoxes.forEach(function (c) { if (c.checked) allergens.push(c.value); });
+      if (!noAllergy.checked && allergens.length === 0) {
+        return showError('su-error', 'Please select your allergens, or tick "I have no food allergies".');
+      }
+      try {
+        var d = await CB.api('POST', '/api/auth/signup', {
+          name: document.getElementById('su-name').value,
+          reg: document.getElementById('su-reg').value,
+          password: document.getElementById('su-pass').value,
+          allergens: allergens
+        });
+        CB.saveSession(d.token, Object.assign({ role: 'student' }, d.user));
+        formSignup.hidden = true;
+        document.getElementById('result-summary').textContent = allergens.length
+          ? 'Based on your allergens (' + allergens.join(', ') + '), these items are not safe for you.'
+          : 'You have no listed allergens, so you can order everything on the menu.';
+        var list = document.getElementById('avoid-result');
+        list.innerHTML = d.avoid.length
+          ? d.avoid.map(function (a) {
+              return '<div class="avoid-item"><strong>' + CB.esc(a.name) + '</strong> <span class="small">(' +
+                CB.esc(a.counter) + ' · contains ' + CB.esc(a.contains.join(', ')) + ')</span></div>';
+            }).join('')
+          : '<div class="avoid-item">Nothing on the menu contains your allergens.</div>';
+        result.hidden = false;
+      } catch (err) {
+        showError('su-error', err.message);
+      }
+    });
+
+    document.getElementById('continue-btn').addEventListener('click', function () {
+      location.href = 'student-dashboard.html';
+    });
+
+    // Staff sign in
+    document.getElementById('form-staff').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      clearError('st-error');
+      try {
+        var d = await CB.api('POST', '/api/staff/login', {
+          staffId: document.getElementById('st-id').value,
+          password: document.getElementById('st-pass').value,
+          counter: document.getElementById('st-counter').value
+        });
+        CB.saveSession(d.token, {
+          role: 'staff', name: d.staff.name, reg: d.staff.staffId,
+          counter: d.staff.counter, category: d.staff.category
+        });
+        location.href = 'staff-counter.html';
+      } catch (err) {
+        showError('st-error', err.message);
+      }
+    });
+
+    // Initial view from the URL: ?role=staff and ?mode=signup
+    setRole(params.get('role') === 'staff' ? 'staff' : 'student');
+    showTab(params.get('mode') === 'signup' ? 'signup' : 'signin');
+  })();
+</script>
+</body>
+</html>

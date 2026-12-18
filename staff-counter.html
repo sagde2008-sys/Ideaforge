@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CampusBite — Counter Orders</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .filter-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .order-items { line-height: 20px; }
+    .empty-row td { text-align: center; padding: 28px 12px; color: var(--muted); }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div>
+      <a href="index.html" class="brand" style="padding:0 8px;">
+        <span class="brand-mark"><span class="material-symbols-outlined">store</span></span>
+        <span>
+          <span class="brand-name" style="display:block;">CampusBite</span>
+          <span class="brand-sub">Staff Portal</span>
+        </span>
+      </a>
+      <nav class="sidebar-nav">
+        <a href="staff-counter.html" class="nav-item active"><span class="nav-left"><span class="material-symbols-outlined">dashboard</span>Dashboard</span></a>
+        <a href="#orders" class="nav-item"><span class="nav-left"><span class="material-symbols-outlined">inbox</span>Incoming Orders</span><span class="badge badge-count" id="sidebar-pending">0</span></a>
+      </nav>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-row">
+        <div class="avatar" data-user-initials>--</div>
+        <div style="display:flex;flex-direction:column;">
+          <span style="font-weight:600;font-size:14px;" data-user-name>Staff</span>
+          <span class="mono-soft" style="font-size:12px;" data-user-reg></span>
+        </div>
+      </div>
+      <a href="#" class="logout" data-logout><span class="material-symbols-outlined">logout</span>Logout</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;">
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <span class="counter-pill" id="counter-pill"><span class="material-symbols-outlined">store</span>Assigned Counter</span>
+        <h1 class="h-page">Counter Orders</h1>
+        <p class="muted" style="font-size:14px;line-height:22px;">Orders placed by students that include items from your counter. New orders appear here automatically.</p>
+      </div>
+    </div>
+
+    <section class="stat-grid">
+      <article class="stat"><span class="stat-label">Total Incoming Orders</span><span class="stat-value" id="stat-total">0</span><span class="stat-note muted">For this counter</span></article>
+      <article class="stat"><span class="stat-label">Pending</span><span class="stat-value" id="stat-pending">0</span><span class="stat-note" style="color:var(--warning);">Waiting for your action</span></article>
+      <article class="stat"><span class="stat-label">Preparing</span><span class="stat-value" id="stat-preparing">0</span><span class="stat-note muted">In the kitchen</span></article>
+      <article class="stat"><span class="stat-label">Collected</span><span class="stat-value" id="stat-collected">0</span><span class="stat-note muted">Handed over to students</span></article>
+    </section>
+
+    <section class="table-card" id="orders">
+      <div class="table-head-bar" style="flex-wrap:wrap;gap:12px;">
+        <h2 class="h3" id="orders-title">Incoming Orders</h2>
+        <div class="filter-chips">
+          <button type="button" class="chip active" data-filter="all">All</button>
+          <button type="button" class="chip" data-filter="pending">Pending</button>
+          <button type="button" class="chip" data-filter="preparing">Preparing</button>
+          <button type="button" class="chip" data-filter="ready">Ready</button>
+          <button type="button" class="chip" data-filter="collected">Collected</button>
+          <button type="button" class="chip" data-filter="cancelled">Cancelled</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="orders">
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Student<br />Reg No</th>
+              <th>Type /<br />People</th>
+              <th>Ordered Items<br />(this counter)</th>
+              <th>Amount</th>
+              <th>Collection</th>
+              <th>Payment</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="order-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script>
+  (function () {
+    var user = CB.user();
+    if (!CB.hasSession() || !user || user.role !== 'staff') {
+      location.replace('auth.html?role=staff');
+      return;
+    }
+
+    var COUNTER = user.counter;
+    var esc = CB.esc;
+    var filter = 'all';
+    var STATUS = {
+      pending: { label: 'Pending', bg: '#1e3a8a', fg: 'var(--info-text)' },
+      preparing: { label: 'Preparing', bg: '#451a03', fg: 'var(--warning-text)' },
+      ready: { label: 'Ready', bg: '#052e16', fg: 'var(--success-text)' },
+      collected: { label: 'Collected', bg: 'var(--surface)', fg: 'var(--muted)' },
+      cancelled: { label: 'Cancelled', bg: '#450a0a', fg: 'var(--danger-text)' },
+      rejected: { label: 'Rejected', bg: '#450a0a', fg: 'var(--danger-text)' }
+    };
+
+    function whenText(iso) {
+      return new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    }
+
+    function actions(o) {
+      if (o.status === 'pending') return '<div class="action-stack">' +
+        '<button type="button" class="btn-success" data-act="accept" data-id="' + esc(o.id) + '">Accept Order</button>' +
+        '<button type="button" class="btn-danger" data-act="reject" data-id="' + esc(o.id) + '">Reject Order</button></div>';
+      if (o.status === 'preparing') return '<button type="button" class="btn-success" data-act="ready" data-id="' + esc(o.id) + '">Mark as Ready</button>';
+      if (o.status === 'ready') return '<button type="button" class="btn-outline-sm" data-act="collected" data-id="' + esc(o.id) + '">Mark as Collected</button>';
+      return '<span class="muted">—</span>';
+    }
+
+    function row(o) {
+      var meta = STATUS[o.status] || STATUS.pending;
+      var type = o.orderType === 'group' ? 'Group · ' + o.people : 'Individual · 1';
+      var collection = o.timing === 'scheduled' ? whenText(o.collection) : 'Immediate';
+      return '<tr>' +
+        '<td><span class="mono-strong">' + esc(o.token) + '</span><br /><span class="small muted">' + esc(o.id) + '</span></td>' +
+        '<td><span class="mono-soft">' + esc(o.student.reg) + '</span><br /><span class="small">' + esc(o.student.name) + '</span></td>' +
+        '<td>' + esc(type) + '</td>' +
+        '<td class="order-items">' + o.items.map(function (i) { return esc(i.name) + ' × ' + i.qty; }).join('<br />') + '</td>' +
+        '<td>₹' + o.amount + '</td>' +
+        '<td>' + esc(collection) + '</td>' +
+        '<td><span class="badge badge-success">Paid</span><br /><span class="small muted">' + esc(o.payment) + '</span></td>' +
+        '<td><span class="status-chip" style="background:' + meta.bg + ';color:' + meta.fg + ';">' + meta.label + '</span></td>' +
+        '<td>' + actions(o) + '</td>' +
+      '</tr>';
+    }
+
+    var orders = [];
+
+    function render() {
+      var counts = { pending: 0, preparing: 0, ready: 0, collected: 0, rejected: 0 };
+      orders.forEach(function (o) { counts[o.status] = (counts[o.status] || 0) + 1; });
+      document.getElementById('stat-total').textContent = orders.length;
+      document.getElementById('stat-pending').textContent = counts.pending;
+      document.getElementById('stat-preparing').textContent = counts.preparing;
+      document.getElementById('stat-collected').textContent = counts.collected;
+      document.getElementById('sidebar-pending').textContent = counts.pending;
+
+      var rows = filter === 'all' ? orders : orders.filter(function (o) { return o.status === filter; });
+      var tbody = document.getElementById('order-rows');
+      tbody.innerHTML = rows.length ? rows.map(row).join('') :
+        '<tr class="empty-row"><td colspan="9">' + (orders.length ? 'No orders in this status.' : 'No orders received yet for ' + esc(COUNTER) + '.') + '</td></tr>';
+    }
+
+    async function load() {
+      try {
+        orders = await CB.api('GET', '/api/staff/orders');
+        render();
+      } catch (e) {
+        if (!CB.handleAuthError(e, 'auth.html?role=staff')) CB.toast(e.message);
+      }
+    }
+
+    async function act(id, action) {
+      try {
+        await CB.api('PATCH', '/api/staff/orders/' + encodeURIComponent(id), { action: action });
+        await load();
+      } catch (e) {
+        if (!CB.handleAuthError(e, 'auth.html?role=staff')) CB.toast(e.message);
+      }
+    }
+
+    document.getElementById('counter-pill').innerHTML =
+      '<span class="material-symbols-outlined">store</span>Assigned Counter: ' + esc(COUNTER) + ' — ' + esc(user.category || '');
+    document.getElementById('orders-title').textContent = 'Incoming Orders — ' + COUNTER;
+
+    document.querySelectorAll('.filter-chips .chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        filter = chip.dataset.filter;
+        document.querySelectorAll('.filter-chips .chip').forEach(function (c) { c.classList.toggle('active', c === chip); });
+        render();
+      });
+    });
+
+    document.getElementById('order-rows').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-act]');
+      if (!b) return;
+      var map = { accept: 'accept', reject: 'reject', ready: 'ready', collected: 'collected' };
+      act(b.dataset.id, map[b.dataset.act]);
+    });
+
+    load();
+    setInterval(load, 3000);
+  })();
+</script>
+</body>
+</html>

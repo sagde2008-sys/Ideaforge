@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CampusBite — Cart &amp; Checkout</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .warn-text { color: var(--danger-text); font-size: 13px; }
+    .ing-text { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div>
+      <a href="index.html" class="brand" style="padding:0 8px;">
+        <span class="brand-mark"><span class="material-symbols-outlined">restaurant</span></span>
+        <span class="brand-name">CampusBite</span>
+      </a>
+      <nav class="sidebar-nav">
+        <a href="student-dashboard.html" class="nav-item"><span class="nav-left"><span class="material-symbols-outlined">dashboard</span>Dashboard</span></a>
+        <a href="student-dashboard.html" class="nav-item"><span class="nav-left"><span class="material-symbols-outlined">restaurant_menu</span>Browse Menu</span></a>
+        <a href="checkout.html" class="nav-item active"><span class="nav-left"><span class="material-symbols-outlined">shopping_cart</span>My Cart</span><span class="badge badge-count" data-cart-badge style="display:none;">0</span></a>
+        <a href="order-tracking.html" class="nav-item"><span class="nav-left"><span class="material-symbols-outlined">receipt_long</span>My Orders</span></a>
+      </nav>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-row">
+        <div class="avatar" data-user-initials>--</div>
+        <div style="display:flex;flex-direction:column;">
+          <span style="font-weight:600;font-size:14px;" data-user-name>Student</span>
+          <span class="mono-soft" style="font-size:12px;" data-user-reg></span>
+        </div>
+      </div>
+      <a href="#" class="logout" data-logout><span class="material-symbols-outlined">logout</span>Logout</a>
+    </div>
+  </aside>
+
+  <main class="main">
+    <a href="student-dashboard.html" class="back-link"><span class="material-symbols-outlined">arrow_back</span>Back to Menu</a>
+
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:16px;">
+      <div style="display:flex;flex-direction:column;gap:4px;">
+        <h1 class="h-page">Your Cart</h1>
+        <p class="muted" style="font-size:14px;line-height:22px;">Choose order type, schedule your counter pickup, and complete payment.</p>
+      </div>
+      <span class="order-type-pill" id="order-pill"></span>
+    </div>
+
+    <div class="checkout-grid">
+      <div class="checkout-main">
+
+        <section class="section-card">
+          <h2 class="h3">How Would You Like to Order?</h2>
+          <div class="choice-row">
+            <button type="button" class="choice" data-order-type="individual" aria-pressed="false">
+              <span class="choice-head"><span class="h3" style="font-size:16px;">Individual Order</span><span class="material-symbols-outlined">person</span></span>
+              <span class="choice-desc">Just ordering for yourself? Select your favourite food and proceed.</span>
+            </button>
+            <button type="button" class="choice" data-order-type="group" aria-pressed="false">
+              <span class="choice-head"><span class="h3" style="font-size:16px;">Group Order</span><span class="material-symbols-outlined">group</span></span>
+              <span class="choice-desc">Planning a snack break with friends? Place one combined order.</span>
+            </button>
+          </div>
+          <div class="fieldset-box" id="people-box" hidden>
+            <div style="display:flex;flex-direction:column;gap:2px;">
+              <span class="label" style="font-size:14px;line-height:20px;">Number of People</span>
+              <span class="small">Group orders support 2 to 6 people, including you.</span>
+            </div>
+            <div class="qty"><button type="button" id="people-dec" aria-label="Decrease people">−</button><span id="people-count">2</span><button type="button" id="people-inc" aria-label="Increase people">+</button></div>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <h2 class="h3">Collection Timing</h2>
+          <div class="choice-row">
+            <button type="button" class="choice" data-timing="immediate" aria-pressed="false">
+              <span class="choice-head"><span class="h3" style="font-size:16px;">Immediate Order</span><span class="material-symbols-outlined">bolt</span></span>
+              <span class="choice-desc">Order now and collect your food as soon as it is ready.</span>
+            </button>
+            <button type="button" class="choice" data-timing="scheduled" aria-pressed="false">
+              <span class="choice-head"><span class="h3" style="font-size:16px;">Scheduled Order</span><span class="material-symbols-outlined">schedule</span></span>
+              <span class="choice-desc">Choose your preferred collection time and have your food prepared in advance.</span>
+            </button>
+          </div>
+          <div class="inline-field-row" id="schedule-fields" hidden>
+            <div class="field">
+              <label class="label" for="cdate">Collection Date</label>
+              <input id="cdate" class="input" type="date" />
+            </div>
+            <div class="field">
+              <label class="label" for="ctime">Collection Time</label>
+              <input id="ctime" class="input" type="time" />
+            </div>
+          </div>
+          <div class="warning-box" id="timing-warning">
+            <span class="material-symbols-outlined">error</span>
+            <div style="display:flex;flex-direction:column;gap:4px;">
+              <p><strong>15-Minute Collection Window:</strong> Immediate orders must be collected within 15 minutes of ordering. Scheduled orders must be collected within 15 minutes of the selected time. Otherwise the order is cancelled.</p>
+              <p><strong>Cancellation Charge:</strong> A cancellation fee of 10% of the paid amount applies when an order is cancelled. The rest is refunded.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="section-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h2 class="h3">Items by Counter</h2>
+            <span class="small" id="cart-count"></span>
+          </div>
+          <div id="cart-groups"></div>
+        </section>
+      </div>
+
+      <aside class="checkout-aside">
+        <h2 class="h3">Order Summary</h2>
+        <div class="summary-box">
+          <div class="summary-row"><span>Order Type</span><strong id="sum-type">—</strong></div>
+          <div class="summary-row"><span>Collection</span><strong id="sum-time">—</strong></div>
+          <div class="summary-row"><span>Payment Status</span><span class="badge badge-warning" style="font-size:12px;">Ready to Pay</span></div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <span class="label" style="font-size:12px;">Select Payment Method</span>
+          <label class="pay-option selected"><span class="pay-option-left"><span class="material-symbols-outlined">qr_code_2</span>UPI (GPay / PhonePe)</span><input type="radio" name="pay" value="UPI (GPay / PhonePe)" class="radio" checked /></label>
+          <label class="pay-option"><span class="pay-option-left"><span class="material-symbols-outlined">credit_card</span>Debit Card</span><input type="radio" name="pay" value="Debit Card" class="radio" /></label>
+          <label class="pay-option"><span class="pay-option-left"><span class="material-symbols-outlined">credit_score</span>Credit Card</span><input type="radio" name="pay" value="Credit Card" class="radio" /></label>
+        </div>
+
+        <div class="price-breakdown">
+          <div class="summary-row"><span id="subtotal-label">Subtotal (0 items)</span><span id="subtotal">₹0</span></div>
+          <div class="summary-row"><span>Packaging &amp; Platform Fee</span><span id="fee">₹0</span></div>
+          <div class="total"><span>Total Amount</span><span id="total">₹0</span></div>
+        </div>
+
+        <p class="warn-text" id="checkout-error" hidden></p>
+        <button type="button" class="btn btn-primary btn-block" id="confirm-btn" style="padding:14px 20px;"></button>
+        <p class="security"><span class="material-symbols-outlined">verified_user</span><span>256-bit encrypted campus payment</span></p>
+      </aside>
+    </div>
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script>
+  (function () {
+    if (!CB.requireSession('auth.html')) return;
+
+    var FEE = 10;
+    var MIN_PEOPLE = 2, MAX_PEOPLE = 6;
+    var state = { type: 'individual', people: 2, timing: 'immediate' };
+    var menu = {};
+    var groupsEl = document.getElementById('cart-groups');
+    var errEl = document.getElementById('checkout-error');
+    var confirmBtn = document.getElementById('confirm-btn');
+    var dateEl = document.getElementById('cdate');
+    var timeEl = document.getElementById('ctime');
+
+    // Today is the earliest pickup date
+    var now = new Date();
+    var pad = function (n) { return String(n).padStart(2, '0'); };
+    dateEl.min = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+
+    function lines() {
+      return CB.cart().map(function (l) {
+        var item = menu[l.id];
+        return item ? { id: l.id, qty: l.qty, item: item } : null;
+      }).filter(Boolean);
+    }
+
+    function formatWhen() {
+      if (!dateEl.value || !timeEl.value) return 'Not set';
+      return new Date(dateEl.value + 'T' + timeEl.value).toLocaleString('en-IN',
+        { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    }
+
+    function renderCart() {
+      var ls = lines();
+      var items = ls.reduce(function (n, l) { return n + l.qty; }, 0);
+      var subtotal = ls.reduce(function (n, l) { return n + l.qty * l.item.price; }, 0);
+
+      if (!ls.length) {
+        groupsEl.innerHTML = '<div style="display:flex;flex-direction:column;gap:12px;align-items:flex-start;padding:16px 0;">' +
+          '<p class="muted" style="font-size:14px;">Your cart is empty. Add some food from the menu.</p>' +
+          '<a href="student-dashboard.html" class="btn btn-ghost btn-sm">Browse Menu</a></div>';
+      } else {
+        var groups = {};
+        ls.forEach(function (l) {
+          var c = l.item.counter;
+          if (!groups[c]) groups[c] = { counter: c, category: l.item.category, rows: [] };
+          groups[c].rows.push(l);
+        });
+        groupsEl.innerHTML = Object.keys(groups).sort().map(function (k) {
+          var g = groups[k];
+          var count = g.rows.reduce(function (n, r) { return n + r.qty; }, 0);
+          return '<div class="counter-group">' +
+            '<div class="counter-group-head"><span class="h3" style="font-size:14px;line-height:20px;">' + CB.esc(g.counter) + ' — ' + CB.esc(g.category) + '</span>' +
+            '<span class="mono-soft" style="font-size:12px;font-family:var(--font-body);">' + count + (count === 1 ? ' item' : ' items') + '</span></div>' +
+            g.rows.map(function (r) {
+              var unsafe = r.item.conflicts && r.item.conflicts.length;
+              return '<div class="cart-row"><div class="cart-row-left"><div style="display:flex;flex-direction:column;">' +
+                '<h3 class="h3" style="font-size:16px;">' + CB.esc(r.item.name) + '</h3>' +
+                '<span class="small">₹' + r.item.price + ' each · ' + CB.esc(r.item.counter) + '</span>' +
+                '<span class="ing-text">' + r.item.ingredients.map(CB.esc).join(', ') + '</span>' +
+                (unsafe ? '<span class="warn-text">Contains your allergen: ' + CB.esc(r.item.conflicts.join(', ')) + '</span>' : '') +
+                '</div></div>' +
+                '<div class="cart-row-right"><div class="qty">' +
+                '<button type="button" data-action="dec" data-id="' + CB.esc(r.id) + '" aria-label="Decrease quantity">−</button>' +
+                '<span>' + r.qty + '</span>' +
+                '<button type="button" data-action="inc" data-id="' + CB.esc(r.id) + '" aria-label="Increase quantity">+</button></div>' +
+                '<span class="line-price">₹' + (r.qty * r.item.price) + '</span>' +
+                '<button type="button" class="remove-btn" data-action="remove" data-id="' + CB.esc(r.id) + '" aria-label="Remove ' + CB.esc(r.item.name) + '"><span class="material-symbols-outlined">delete</span></button>' +
+                '</div></div>';
+            }).join('') +
+          '</div>';
+        }).join('');
+      }
+
+      document.getElementById('cart-count').textContent = items ? items + (items === 1 ? ' item' : ' items') : '';
+      document.getElementById('subtotal-label').textContent = 'Subtotal (' + items + ' items)';
+      document.getElementById('subtotal').textContent = '₹' + subtotal;
+      document.getElementById('fee').textContent = '₹' + (items ? FEE : 0);
+      document.getElementById('total').textContent = '₹' + (items ? subtotal + FEE : 0);
+      confirmBtn.innerHTML = '<span class="material-symbols-outlined">lock</span>Confirm Order · ₹' + (items ? subtotal + FEE : 0);
+      confirmBtn.style.opacity = items ? '' : '.5';
+    }
+
+    function paint() {
+      document.querySelectorAll('[data-order-type]').forEach(function (b) {
+        var on = b.dataset.orderType === state.type;
+        b.classList.toggle('selected', on);
+        b.setAttribute('aria-pressed', on);
+      });
+      var group = state.type === 'group';
+      document.getElementById('people-box').hidden = !group;
+      document.getElementById('people-count').textContent = state.people;
+      document.getElementById('people-dec').disabled = state.people <= MIN_PEOPLE;
+      document.getElementById('people-inc').disabled = state.people >= MAX_PEOPLE;
+      document.getElementById('order-pill').innerHTML = group
+        ? '<span class="material-symbols-outlined">group</span>Group Order · ' + state.people + ' People'
+        : '<span class="material-symbols-outlined">person</span>Individual Order';
+      document.getElementById('sum-type').textContent = group ? 'Group (' + state.people + ' People)' : 'Individual';
+
+      document.querySelectorAll('[data-timing]').forEach(function (b) {
+        var on = b.dataset.timing === state.timing;
+        b.classList.toggle('selected', on);
+        b.setAttribute('aria-pressed', on);
+      });
+      var scheduled = state.timing === 'scheduled';
+      document.getElementById('schedule-fields').hidden = !scheduled;
+      document.getElementById('sum-time').textContent = scheduled ? formatWhen() : 'As soon as ready';
+    }
+
+    document.querySelectorAll('[data-order-type]').forEach(function (b) {
+      b.addEventListener('click', function () { state.type = b.dataset.orderType; paint(); });
+    });
+    document.querySelectorAll('[data-timing]').forEach(function (b) {
+      b.addEventListener('click', function () { state.timing = b.dataset.timing; errEl.hidden = true; paint(); });
+    });
+    document.getElementById('people-dec').addEventListener('click', function () {
+      if (state.people > MIN_PEOPLE) state.people--; paint();
+    });
+    document.getElementById('people-inc').addEventListener('click', function () {
+      if (state.people < MAX_PEOPLE) state.people++; paint();
+    });
+    dateEl.addEventListener('change', paint);
+    timeEl.addEventListener('change', paint);
+
+    groupsEl.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-action]');
+      if (!b) return;
+      var id = b.dataset.id;
+      if (b.dataset.action === 'inc') CB.changeQty(id, 1);
+      if (b.dataset.action === 'dec') CB.changeQty(id, -1);
+      if (b.dataset.action === 'remove') CB.removeFromCart(id);
+      renderCart();
+    });
+
+    function showError(msg) { errEl.textContent = msg; errEl.hidden = false; }
+
+    confirmBtn.addEventListener('click', async function () {
+      errEl.hidden = true;
+      var ls = lines();
+      if (!ls.length) return showError('Your cart is empty. Add some food from the menu first.');
+      if (state.timing === 'scheduled' && (!dateEl.value || !timeEl.value)) {
+        return showError('Please choose a collection date and time for your scheduled order.');
+      }
+      var payment = document.querySelector('input[name="pay"]:checked').value;
+      confirmBtn.disabled = true;
+      try {
+        var order = await CB.api('POST', '/api/orders', {
+          items: ls.map(function (l) { return { id: l.id, qty: l.qty }; }),
+          orderType: state.type,
+          people: state.people,
+          timing: state.timing,
+          date: dateEl.value,
+          time: timeEl.value,
+          payment: payment
+        });
+        CB.setCart([]);
+        location.href = 'order-tracking.html?id=' + encodeURIComponent(order.id);
+      } catch (e) {
+        if (!CB.handleAuthError(e, 'auth.html')) showError(e.message);
+      } finally {
+        confirmBtn.disabled = false;
+      }
+    });
+
+    async function load() {
+      try {
+        var d = await CB.api('GET', '/api/menu');
+        d.items.forEach(function (i) { menu[i.id] = i; });
+        renderCart();
+        paint();
+      } catch (e) {
+        if (!CB.handleAuthError(e, 'auth.html')) CB.toast(e.message);
+      }
+    }
+
+    paint();
+    renderCart();
+    load();
+  })();
+</script>
+</body>
+</html>

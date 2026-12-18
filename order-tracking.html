@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CampusBite — Order Token &amp; Live Tracking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Poppins:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 24px; padding: 22px; display: flex; flex-direction: column; gap: 14px; box-shadow: var(--shadow); }
+    .danger-box { background: #450a0a; border: 1px solid #7f1d1d; color: var(--danger-text); border-radius: 16px; padding: 14px 18px; font-size: 14px; line-height: 22px; }
+    .fb-row { display: grid; grid-template-columns: 1fr 140px; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .fb-row input { grid-column: 1 / -1; }
+    .fb-row:last-of-type { border-bottom: 0; }
+    .muted-small { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div>
+      <a href="index.html" class="brand" style="padding:0 8px;">
+        <span class="brand-mark"><span class="material-symbols-outlined">restaurant</span></span>
+        <span class="brand-name">CampusBite</span>
+      </a>
+      <nav class="sidebar-nav">
+        <a href="student-dashboard.html" class="nav-item"><span class="nav-left"><span class="material-symbols-outlined">dashboard</span>Dashboard</span></a>
+        <a href="student-dashboard.html" class="nav-item"><span class="nav-left"><span class="material-symbols-outlined">restaurant_menu</span>Browse Menu</span></a>
+        <a href="checkout.html" class="nav-item"><span class="nav-left"><span class="material-symbols-outlined">shopping_cart</span>My Cart</span><span class="badge badge-count" data-cart-badge style="display:none;">0</span></a>
+        <a href="order-tracking.html" class="nav-item active"><span class="nav-left"><span class="material-symbols-outlined">receipt_long</span>My Orders</span></a>
+      </nav>
+    </div>
+    <div class="sidebar-footer">
+      <div class="user-row">
+        <div class="avatar" data-user-initials>--</div>
+        <div style="display:flex;flex-direction:column;">
+          <span style="font-weight:600;font-size:14px;" data-user-name>Student</span>
+          <span class="mono-soft" style="font-size:12px;" data-user-reg></span>
+        </div>
+      </div>
+      <a href="#" class="logout" data-logout><span class="material-symbols-outlined">logout</span>Logout</a>
+    </div>
+  </aside>
+
+  <main class="main main-wide">
+    <a href="student-dashboard.html" class="back-link"><span class="material-symbols-outlined">arrow_back</span>Back to Menu</a>
+
+    <section class="success-card">
+      <div class="success-top" id="success-top"></div>
+      <div class="meta-row" id="meta-row"></div>
+      <div class="ordered-bar" id="ordered-bar"></div>
+    </section>
+
+    <section class="tracking-card">
+      <div class="tracking-head">
+        <div class="tracking-head-left">
+          <h2 class="h3">Live Order Tracking</h2>
+          <p class="muted" style="font-size:14px;line-height:22px;" id="track-text">Loading your order…</p>
+          <p class="muted-small" id="deadline-text"></p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <span class="badge" id="track-badge" style="background:var(--warning-bg);color:var(--warning-text);padding:6px 12px;font-size:12px;gap:6px;"></span>
+          <button type="button" class="btn btn-ghost btn-sm" id="cancel-btn" hidden>Cancel order (10% fee)</button>
+        </div>
+      </div>
+      <div class="danger-box" id="cancel-box" hidden></div>
+      <div class="stages" id="stages"></div>
+    </section>
+
+    <section class="panel" id="feedback-card" hidden>
+      <h2 class="h3">Rate your food</h2>
+      <p class="muted-small">Your food has been collected. Tell us how it was — the best-rated items appear first on the menu.</p>
+      <form id="feedback-form" style="display:flex;flex-direction:column;gap:6px;"></form>
+      <p class="err" id="fb-error" style="color:var(--danger-text);font-size:14px;" hidden></p>
+      <button type="button" class="btn btn-primary" id="fb-submit" style="align-self:flex-start;padding:10px 20px;">Submit feedback</button>
+    </section>
+
+    <section class="notif-card" id="notifications">
+      <div class="notif-head">
+        <div class="notif-head-left">
+          <h2 class="h3">Notifications</h2>
+          <p class="muted" style="font-size:13px;line-height:18px;">Real-time updates from your canteen counters.</p>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="mark-all" style="padding:9px 17px;font-size:12px;">Mark all as read</button>
+      </div>
+      <div class="notif-list" id="notif-list"></div>
+    </section>
+  </main>
+</div>
+
+<script src="app.js"></script>
+<script>
+  (function () {
+    if (!CB.requireSession('auth.html')) return;
+
+    var RANK = { pending: 0, preparing: 1, ready: 2, collected: 3 };
+    var STAGES = [
+      { t: 'Order Placed', i: 'receipt_long' },
+      { t: 'Order Accepted', i: 'thumb_up' },
+      { t: 'Food Preparation', i: 'soup_kitchen' },
+      { t: 'Ready for Collection', i: 'notifications_active' },
+      { t: 'Order Collected', i: 'task_alt' }
+    ];
+    var readIds = {};
+    var currentNotifIds = [];
+    var lastOrder = null;
+    var wantedId = new URLSearchParams(location.search).get('id');
+    var esc = CB.esc;
+
+    function fmt(iso) {
+      return new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    }
+    function statusOf(o, c) { return o.status[c] || 'pending'; }
+    function metaCol(label, value, cls) {
+      return '<div class="meta-col"><span class="m-label">' + label + '</span><span class="m-value ' + (cls || '') + '"' +
+        (cls ? ' style="font-size:14px;"' : '') + '>' + value + '</span></div>';
+    }
+
+    function renderEmpty() {
+      document.getElementById('success-top').innerHTML =
+        '<div class="success-title"><div class="success-icon"><span class="material-symbols-outlined">receipt_long</span></div>' +
+        '<div class="success-title-text"><h1 class="h-page">No active orders</h1>' +
+        '<p class="muted" style="font-size:14px;line-height:22px;">Place an order from the menu and it will appear here.</p>' +
+        '<a href="student-dashboard.html" class="btn btn-primary btn-sm" style="align-self:flex-start;margin-top:8px;">Browse Menu</a></div></div>';
+      document.getElementById('meta-row').innerHTML = '';
+      document.getElementById('ordered-bar').innerHTML = '';
+      document.getElementById('track-badge').textContent = 'No order';
+      document.getElementById('track-text').textContent = 'Your order progress will show here once you place an order.';
+      document.getElementById('stages').innerHTML = '';
+      document.getElementById('cancel-btn').hidden = true;
+      document.getElementById('feedback-card').hidden = true;
+      document.getElementById('cancel-box').hidden = true;
+      document.getElementById('notif-list').innerHTML = '<p class="muted" style="padding:16px 20px;">No notifications yet.</p>';
+      currentNotifIds = [];
+    }
+
+    function feedbackForm(o) {
+      var rated = {};
+      (o.ratedItems || []).forEach(function (r) { rated[r.itemId] = true; });
+      var seen = {};
+      var rows = o.items.filter(function (i) {
+        var collected = statusOf(o, i.counter) === 'collected';
+        if (!collected || rated[i.id] || seen[i.id]) return false;
+        seen[i.id] = true;
+        return true;
+      });
+      var card = document.getElementById('feedback-card');
+      if (!rows.length) { card.hidden = true; return; }
+      card.hidden = false;
+      document.getElementById('feedback-form').innerHTML = rows.map(function (i) {
+        return '<div class="fb-row" data-item="' + esc(i.id) + '">' +
+          '<span><strong>' + esc(i.name) + '</strong></span>' +
+          '<select class="input" data-stars style="padding:8px;">' +
+            '<option value="5">★★★★★ Excellent</option><option value="4">★★★★ Good</option>' +
+            '<option value="3">★★★ Okay</option><option value="2">★★ Poor</option><option value="1">★ Bad</option>' +
+          '</select>' +
+          '<input class="input" data-comment maxlength="300" placeholder="Comment (optional)" />' +
+        '</div>';
+      }).join('');
+    }
+
+    function draw(o) {
+      if (!o) return renderEmpty();
+      lastOrder = o;
+      var counters = Object.keys(o.tokens).sort();
+      var active = counters.filter(function (c) { return statusOf(o, c) !== 'rejected'; });
+      var rank = active.length ? Math.min.apply(null, active.map(function (c) { return RANK[statusOf(o, c)]; })) : -1;
+      var cur = rank === 3 ? 5 : rank + 1;
+      var names = active.join(' & ') || counters.join(' & ');
+
+      var icon = o.cancelled ? 'cancel' : rank === 3 ? 'task_alt' : 'check_circle';
+      var title = o.cancelled ? 'Order Cancelled' : rank === 3 ? 'Order Collected' : 'Your Order Has Been Placed!';
+      var tokens = counters.map(function (c, idx) {
+        return '<div class="token-box' + (idx === 0 ? ' primary' : '') + '"><span class="t-label">' + esc(c) + ' Token</span>' +
+          '<span class="t-code">' + esc(o.tokens[c]) + '</span></div>';
+      }).join('');
+      document.getElementById('success-top').innerHTML =
+        '<div class="success-title"><div class="success-icon"><span class="material-symbols-outlined">' + icon + '</span></div>' +
+        '<div class="success-title-text"><h1 class="h-page">' + title + '</h1>' +
+        '<p class="muted" style="font-size:14px;line-height:22px;">' +
+          (o.cancelled ? 'This order is no longer active.' : 'Keep your token ready when collecting your food.') + '</p></div></div>' +
+        '<div class="tokens">' + tokens + '</div>';
+
+      var collection = o.timing === 'scheduled' ? fmt(o.collection) : 'As soon as ready';
+      var orderType = o.orderType === 'group' ? 'Group Order · ' + o.people + ' People' : 'Individual Order';
+      document.getElementById('meta-row').innerHTML =
+        metaCol('Order ID', '#' + esc(o.id), 'mono-strong') +
+        '<div class="meta-col"><span class="m-label">Payment Status</span><span class="badge badge-success" style="align-self:flex-start;margin-top:2px;">Paid · ' + esc(o.payment) + '</span></div>' +
+        metaCol('Assigned Counters', counters.join(' & ')) +
+        metaCol('Collection Time', collection) +
+        '<div class="meta-col"><span class="m-label">Total Amount</span><span class="m-value big">₹' + o.total + '</span></div>';
+
+      document.getElementById('ordered-bar').innerHTML =
+        '<p>Ordered Items: <span>' + o.items.map(function (i) {
+          return esc(i.name) + ' × ' + i.qty + ' (' + esc(i.counter) + ')';
+        }).join(', ') + '</span></p>' +
+        '<span class="label" style="font-size:12px;letter-spacing:.2px;color:var(--text);">' + orderType + '</span>';
+
+      var badge = o.cancelled ? 'Cancelled' : rank < 0 ? 'Order rejected by counter'
+        : rank === 0 ? 'Waiting for ' + names + ' to accept' : rank === 1 ? 'Preparing at ' + names
+        : rank === 2 ? 'Ready for collection at ' + names : 'All items collected';
+      document.getElementById('track-badge').textContent = badge;
+      document.getElementById('track-text').textContent = o.cancelled
+        ? 'Cancelled orders cannot be collected.'
+        : rank === 2 ? 'Your food is ready. Show your token at the counter to collect it.'
+        : rank === 3 ? 'Thank you! Please rate your food below.'
+        : 'We will update this page as the counter works on your order.';
+
+      // Cancellation
+      var cancelBox = document.getElementById('cancel-box');
+      cancelBox.hidden = !o.cancelled;
+      if (o.cancelled) {
+        cancelBox.innerHTML = '<strong>Cancelled:</strong> ' + esc(o.cancelReason || 'Cancelled') +
+          '.<br />Cancellation fee (10%): <strong>₹' + o.cancelFee + '</strong> · Refund: <strong>₹' + o.refundAmount + '</strong>';
+      }
+      document.getElementById('cancel-btn').hidden = !o.canCancel;
+
+      document.getElementById('stages').innerHTML = STAGES.map(function (st, idx) {
+        var cls = o.cancelled ? '' : idx < cur ? 'done' : idx === cur ? 'active' : '';
+        var time = idx === 0 ? fmt(o.placedAt) : o.cancelled ? 'Stopped' : idx < cur ? 'Done'
+          : idx === cur ? 'In progress' : (idx === 3 && o.timing === 'scheduled' ? 'Est. ' + fmt(o.collection) : 'Pending');
+        return '<div class="stage ' + cls + '"><div class="stage-dot"><span class="material-symbols-outlined">' + st.i + '</span></div>' +
+          '<div class="stage-body"><span class="stage-title">' + st.t + '</span><span class="stage-time">' + esc(time) + '</span></div></div>';
+      }).join('');
+
+      feedbackForm(o);
+      tickDeadline();
+
+      // Notifications
+      var list = [{ id: 'placed-' + o.id, icon: 'receipt', unread: false, title: 'Your order has been placed successfully.',
+                    sub: 'Tokens ' + counters.map(function (c) { return o.tokens[c]; }).join(' & ') + ' generated.', time: fmt(o.placedAt) }];
+      if (o.cancelled) list.push({ id: 'cancel-' + o.id, icon: 'cancel', unread: true, title: 'Your order was cancelled.',
+                                   sub: o.cancelReason + ' · Refund ₹' + o.refundAmount, time: fmt(o.cancelledAt || o.placedAt) });
+      counters.forEach(function (c) {
+        var st = statusOf(o, c), tok = o.tokens[c], n = null;
+        if (st === 'pending') n = { icon: 'hourglass_top', unread: false, title: 'Waiting for ' + c + ' to accept your order.', sub: 'Token ' + tok };
+        if (st === 'preparing') n = { icon: 'soup_kitchen', unread: true, title: 'Your food preparation has started at ' + c + '.', sub: 'Token ' + tok };
+        if (st === 'ready') n = { icon: 'notifications_active', unread: true, title: 'Your food is ready at ' + c + '.', sub: 'Show token ' + tok + ' to collect.' };
+        if (st === 'collected') n = { icon: 'task_alt', unread: false, title: 'Collected from ' + c + '.', sub: 'Token ' + tok };
+        if (st === 'rejected') n = { icon: 'cancel', unread: true, title: c + ' could not accept part of your order.', sub: 'Please contact the counter.' };
+        if (n) { n.id = c + '-' + st + '-' + o.id; n.time = fmt(o.placedAt); list.push(n); }
+      });
+      currentNotifIds = list.map(function (n) { return n.id; });
+
+      document.getElementById('notif-list').innerHTML = list.map(function (n) {
+        var isUnread = n.unread && !readIds[n.id];
+        var lead = isUnread ? '<span class="lead-icon"><span class="dot"></span></span>'
+          : '<span class="material-symbols-outlined" style="color:var(--text);font-size:16px;margin-top:4px;">' + n.icon + '</span>';
+        return '<div class="notif' + (isUnread ? ' unread' : '') + '" data-nid="' + esc(n.id) + '" style="cursor:pointer;">' +
+          '<div class="notif-body">' + lead + '<div><div class="notif-title">' + esc(n.title) + '</div>' +
+          '<div class="notif-sub">' + esc(n.sub) + '</div></div></div>' +
+          '<span class="notif-time">' + esc(n.time) + '</span></div>';
+      }).join('');
+    }
+
+    // Countdown to the 15-minute deadline
+    function tickDeadline() {
+      var el = document.getElementById('deadline-text');
+      var o = lastOrder;
+      if (!o || o.cancelled || o.allCollected || !o.deadline) { el.textContent = ''; return; }
+      var ms = new Date(o.deadline) - Date.now();
+      if (ms <= 0) { el.textContent = 'Collection window has ended. The order will be cancelled.'; return; }
+      var m = Math.floor(ms / 60000), s = Math.floor((ms % 60000) / 1000);
+      el.textContent = 'Collect before ' + new Date(o.deadline).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) +
+        ' (' + m + ':' + String(s).padStart(2, '0') + ' left) — orders not collected in time are cancelled with a 10% fee.';
+    }
+
+    async function refresh() {
+      try {
+        var o;
+        if (wantedId) o = await CB.api('GET', '/api/orders/' + encodeURIComponent(wantedId));
+        else { var list = await CB.api('GET', '/api/orders/mine'); o = list[0] || null; }
+        draw(o);
+      } catch (e) {
+        if (!CB.handleAuthError(e, 'auth.html')) CB.toast(e.message);
+      }
+    }
+
+    document.getElementById('cancel-btn').addEventListener('click', async function () {
+      if (!lastOrder) return;
+      if (!confirm('Cancel this order? A 10% cancellation fee of ₹' + Math.round(lastOrder.total * 0.1) + ' will be charged and the rest refunded.')) return;
+      try {
+        var o = await CB.api('POST', '/api/orders/' + encodeURIComponent(lastOrder.id) + '/cancel');
+        draw(o);
+        CB.toast('Order cancelled');
+      } catch (e) {
+        if (!CB.handleAuthError(e, 'auth.html')) CB.toast(e.message);
+      }
+    });
+
+    document.getElementById('fb-submit').addEventListener('click', async function () {
+      var err = document.getElementById('fb-error');
+      err.hidden = true;
+      var ratings = [];
+      document.querySelectorAll('#feedback-form .fb-row').forEach(function (row) {
+        ratings.push({
+          itemId: row.dataset.item,
+          rating: Number(row.querySelector('[data-stars]').value),
+          comment: row.querySelector('[data-comment]').value
+        });
+      });
+      try {
+        var o = await CB.api('POST', '/api/orders/' + encodeURIComponent(lastOrder.id) + '/feedback', { ratings: ratings });
+        draw(o);
+        CB.toast('Thank you for your feedback!');
+      } catch (e) {
+        if (!CB.handleAuthError(e, 'auth.html')) { err.textContent = e.message; err.hidden = false; }
+      }
+    });
+
+    document.getElementById('notif-list').addEventListener('click', function (e) {
+      var item = e.target.closest('[data-nid]');
+      if (!item) return;
+      readIds[item.dataset.nid] = true;
+      draw(lastOrder);
+    });
+    document.getElementById('mark-all').addEventListener('click', function () {
+      currentNotifIds.forEach(function (id) { readIds[id] = true; });
+      draw(lastOrder);
+    });
+
+    refresh();
+    setInterval(refresh, 3000);
+    setInterval(tickDeadline, 1000);
+  })();
+</script>
+</body>
+</html>
